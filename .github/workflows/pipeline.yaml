@@ -174,10 +174,14 @@ jobs:
             cd /opt/zai/generator-staging
             docker compose up -d --force-recreate
           EOF
-      - name: Run zai-tests
+      - name: Run zai-tests (E1)
+        run: |
+          node assignment/zai-tests.mjs --app "$APP_URL" --user "$ADMIN_USERNAME" --pass "$ADMIN_PASSWORD" --stage E1 | tee report-e1.txt
+          { echo "### zai-tests E1 on $APP_URL"; echo '```'; cat report-e1.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Run zai-tests (E2)
         run: |
           node assignment/zai-tests.mjs --app "$APP_URL" --user "$ADMIN_USERNAME" --pass "$ADMIN_PASSWORD" --stage E2 --lighthouse | tee report.txt
-          { echo "### zai-tests on $APP_URL"; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### zai-tests E2 on $APP_URL"; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Remove leftover test series
         if: always()
         run: |
@@ -279,10 +283,14 @@ jobs:
             cd /opt/zai/generator-prod
             docker compose up -d --force-recreate
           EOF
-      - name: Run zai-tests
+      - name: Run zai-tests (E1)
+        run: |
+          node assignment/zai-tests.mjs --app "$APP_URL" --user "$ADMIN_USERNAME" --pass "$ADMIN_PASSWORD" --stage E1 | tee report-e1.txt
+          { echo "### zai-tests E1 on $APP_URL"; echo '```'; cat report-e1.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Run zai-tests (E2)
         run: |
           node assignment/zai-tests.mjs --app "$APP_URL" --user "$ADMIN_USERNAME" --pass "$ADMIN_PASSWORD" --stage E2 --lighthouse | tee report.txt
-          { echo "### zai-tests on $APP_URL"; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### zai-tests E2 on $APP_URL"; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Remove leftover test series
         if: always()
         run: |
