@@ -39,16 +39,6 @@ export default function ReaderPage() {
     setHiddenIds(hiddenIds.includes(id) ? hiddenIds.filter((h) => h !== id) : [...hiddenIds, id])
   }
 
-  if (series.isPending || measurements.isPending) {
-    return <p role="status">Loading…</p>
-  }
-  if (series.isError) {
-    return <p role="alert">Could not load data: {series.error.message}</p>
-  }
-  if (measurements.isError) {
-    return <p role="alert">Could not load data: {measurements.error.message}</p>
-  }
-
   return (
     <>
       <h1>Measurements</h1>
@@ -74,19 +64,45 @@ export default function ReaderPage() {
         {timeFormat.format(new Date(range.from))} –{' '}
         {range.to ? timeFormat.format(new Date(range.to)) : 'now'}
       </h2>
-      <MeasurementsChart
-        series={allSeries}
-        visible={visible}
-        measurements={shown}
-        selected={selected}
-      />
+      <button type="button" onClick={() => window.print()}>
+        Print
+      </button>
 
-      <MeasurementsTable
-        visible={visible}
-        rows={rows}
-        selectedTime={selectedTime}
-        onSelect={toggleRow}
-      />
+      {(series.isFetching || measurements.isFetching) && <p role="status">Loading…</p>}
+      {series.isError && (
+        <p role="alert" className="error">
+          Could not load series: {series.error.message}
+        </p>
+      )}
+      {measurements.isError && (
+        <p role="alert" className="error">
+          Could not load measurements: {measurements.error.message}
+        </p>
+      )}
+      {measurements.data?.length === 10000 && (
+        <p role="alert" className="error">
+          Too many results, only the newest 10000 are shown. Choose a shorter range.
+        </p>
+      )}
+      {measurements.data && rows.length === 0 && <p>No measurements in this range.</p>}
+
+      {rows.length > 0 && (
+        <>
+          <MeasurementsChart
+            series={allSeries}
+            visible={visible}
+            measurements={shown}
+            selected={selected}
+          />
+
+          <MeasurementsTable
+            visible={visible}
+            rows={rows}
+            selectedTime={selectedTime}
+            onSelect={toggleRow}
+          />
+        </>
+      )}
     </>
   )
 }
