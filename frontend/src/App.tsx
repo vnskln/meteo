@@ -1,9 +1,23 @@
-import { NavLink, Outlet, Route, Routes } from 'react-router'
+import { NavLink, Outlet, Route, Routes, useNavigate } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { getToken, logout } from './api.ts'
 import AdminPage from './pages/AdminPage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import ReaderPage from './pages/ReaderPage.tsx'
 
 function Layout() {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+
+  async function handleLogout() {
+    try {
+      await logout()
+    } finally {
+      queryClient.removeQueries({ queryKey: ['sensors'] })
+      navigate('/')
+    }
+  }
+
   return (
     <>
       <header>
@@ -12,6 +26,11 @@ function Layout() {
           <NavLink to="/">Measurements</NavLink>
           <NavLink to="/admin">Admin</NavLink>
         </nav>
+        {getToken() && (
+          <button type="button" onClick={handleLogout}>
+            Log out
+          </button>
+        )}
       </header>
       <main>
         <Outlet />
