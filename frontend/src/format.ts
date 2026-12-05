@@ -1,5 +1,7 @@
 import type { TimeRange } from './api.ts'
 
+export const POINT_STYLES = ['circle', 'rect', 'triangle', 'rectRot', 'star', 'crossRot'] as const
+
 export const timeFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Warsaw',
   dateStyle: 'short',

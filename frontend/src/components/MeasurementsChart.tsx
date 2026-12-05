@@ -8,17 +8,15 @@ import {
   TimeScale,
   Tooltip,
   type ChartOptions,
-  type PointStyle,
 } from 'chart.js'
 import 'chartjs-adapter-date-fns'
 import { Line } from 'react-chartjs-2'
 import type { Measurement, Series } from '../api.ts'
-import { tickFormat, timeFormat } from '../format.ts'
+import { POINT_STYLES, tickFormat, timeFormat } from '../format.ts'
 import type { Row } from '../rows.ts'
 
 ChartJS.register(LineElement, PointElement, LinearScale, TimeScale, Tooltip, Legend)
 
-const POINT_STYLES: PointStyle[] = ['circle', 'rect', 'triangle', 'rectRot', 'star', 'crossRot']
 const LINE_DASHES = [[], [8, 4], [2, 3], [12, 4, 2, 4]]
 
 const options: ChartOptions<'line'> = {
@@ -56,6 +54,8 @@ export default function MeasurementsChart({ series, visible, measurements, selec
     return {
       datasets: visible.map((s) => {
         const index = series.indexOf(s)
+        const style =
+          POINT_STYLES.find((p) => p === s.icon) ?? POINT_STYLES[index % POINT_STYLES.length]
         const points = measurements
           .filter((m) => m.seriesId === s.id)
           .map((m) => ({ x: new Date(m.timestamp).getTime(), y: m.value, id: m.id }))
@@ -64,7 +64,7 @@ export default function MeasurementsChart({ series, visible, measurements, selec
           label: s.unit ? `${s.name} (${s.unit})` : s.name,
           borderColor: s.color,
           backgroundColor: s.color,
-          pointStyle: POINT_STYLES[index % POINT_STYLES.length],
+          pointStyle: style,
           borderDash: LINE_DASHES[index % LINE_DASHES.length],
           pointRadius: points.map((p) => (selectedIds.includes(p.id) ? 9 : radius)),
           pointHoverRadius: 9,
