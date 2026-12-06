@@ -74,7 +74,7 @@ export default function Filters({ series, hiddenIds, range, onApply, onToggle }:
       <fieldset>
         <legend>Series</legend>
         {series.map((s) => (
-          <label key={s.id}>
+          <label key={s.id} className="checkbox">
             <input
               type="checkbox"
               checked={!hiddenIds.includes(s.id)}
