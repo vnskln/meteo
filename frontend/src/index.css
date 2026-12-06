@@ -106,6 +106,16 @@ tbody tr.selected {
   outline-offset: -2px;
 }
 
+.key-box {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid #1a56db;
+}
+
+.key-box code {
+  overflow-wrap: anywhere;
+}
+
 footer {
   margin-top: 2rem;
 }
