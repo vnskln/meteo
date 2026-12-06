@@ -26,7 +26,11 @@ const options: ChartOptions<'line'> = {
   scales: {
     x: {
       type: 'time',
-      ticks: { callback: (value) => tickFormat.format(Number(value)), maxTicksLimit: 8 },
+      ticks: {
+        callback: (value) => tickFormat.format(Number(value)),
+        maxTicksLimit: 8,
+        autoSkipPadding: 20,
+      },
     },
     y: { title: { display: true, text: 'Value' } },
   },

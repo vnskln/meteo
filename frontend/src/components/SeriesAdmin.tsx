@@ -43,41 +43,43 @@ export default function SeriesAdmin() {
       )}
 
       {series.data && (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Range</th>
-              <th scope="col">Color</th>
-              <th scope="col">Point</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {series.data.map((s) => (
-              <tr key={s.id}>
-                <td>{s.name}</td>
-                <td>
-                  {s.minValue} to {s.maxValue} {s.unit}
-                </td>
-                <td>{s.color}</td>
-                <td>{s.icon ?? 'automatic'}</td>
-                <td>
-                  <button type="button" onClick={() => setEditing(s)}>
-                    Edit {s.name}
-                  </button>{' '}
-                  <button
-                    type="button"
-                    disabled={deletion.isPending}
-                    onClick={() => handleDelete(s)}
-                  >
-                    Delete {s.name}
-                  </button>
-                </td>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Range</th>
+                <th scope="col">Color</th>
+                <th scope="col">Point</th>
+                <th scope="col">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {series.data.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.name}</td>
+                  <td>
+                    {s.minValue} to {s.maxValue} {s.unit}
+                  </td>
+                  <td>{s.color}</td>
+                  <td>{s.icon ?? 'automatic'}</td>
+                  <td>
+                    <button type="button" onClick={() => setEditing(s)}>
+                      Edit {s.name}
+                    </button>{' '}
+                    <button
+                      type="button"
+                      disabled={deletion.isPending}
+                      onClick={() => handleDelete(s)}
+                    >
+                      Delete {s.name}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <SeriesForm

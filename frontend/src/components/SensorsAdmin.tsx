@@ -79,34 +79,36 @@ export default function SensorsAdmin() {
       {sensors.data?.length === 0 && <p>No sensors registered.</p>}
 
       {sensors.data && sensors.data.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Series</th>
-              <th scope="col">Registered</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sensors.data.map((s) => (
-              <tr key={s.id}>
-                <td>{s.name}</td>
-                <td>{seriesNames.get(s.seriesId) ?? s.seriesId}</td>
-                <td>{timeFormat.format(new Date(s.createdAt))}</td>
-                <td>
-                  <button
-                    type="button"
-                    disabled={deregistration.isPending}
-                    onClick={() => handleDeregister(s)}
-                  >
-                    Deregister {s.name}
-                  </button>
-                </td>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Series</th>
+                <th scope="col">Registered</th>
+                <th scope="col">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sensors.data.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.name}</td>
+                  <td>{seriesNames.get(s.seriesId) ?? s.seriesId}</td>
+                  <td>{timeFormat.format(new Date(s.createdAt))}</td>
+                  <td>
+                    <button
+                      type="button"
+                      disabled={deregistration.isPending}
+                      onClick={() => handleDeregister(s)}
+                    >
+                      Deregister {s.name}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <form onSubmit={handleSubmit} noValidate>
