@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -24,9 +25,16 @@ import jakarta.validation.constraints.Pattern;
 public class MeasurementController {
 
     private final MeasurementService service;
+    private final MeasurementStream stream;
 
-    public MeasurementController(MeasurementService service) {
+    public MeasurementController(MeasurementService service, MeasurementStream stream) {
         this.service = service;
+        this.stream = stream;
+    }
+
+    @GetMapping("/stream")
+    public SseEmitter stream() {
+        return stream.subscribe();
     }
 
     @GetMapping("/{id}")

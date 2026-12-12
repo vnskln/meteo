@@ -116,7 +116,19 @@ class MeasurementControllerTest extends ApiTestSupport {
         assertThat(mvc.get().uri("/api/measurements?series=" + seriesId 
         + "&from=2026-01-10T11:00:00Z&to=2026-01-10T12:00:00Z"))
                 .hasStatusOk()
-                .bodyJson().extractingPath("$[*].value").asArray().containsExactly(2.0, 3.0); 
+                .bodyJson().extractingPath("$[*].value").asArray().containsExactly(2.0, 3.0);
+    }
+
+    @Test
+    void streamSendsEventAfterNewMeasurement() throws Exception {
+        MvcTestResult stream = mvc.get().uri("/api/measurements/stream").asyncExchange();
+        Long seriesId = createSeries(0, 10);
+        sendMeasurement(createSensorKey(seriesId), 5, null);
+
+        assertThat(stream)
+                .hasStatusOk()
+                .hasContentTypeCompatibleWith(MediaType.TEXT_EVENT_STREAM);
+        assertThat(body(stream)).contains("data:" + seriesId);
     }
 
 }

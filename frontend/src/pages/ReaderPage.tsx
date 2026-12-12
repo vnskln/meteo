@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getMeasurements, getSeries, type TimeRange } from '../api.ts'
 import Filters from '../components/Filters.tsx'
 import MeasurementsChart from '../components/MeasurementsChart.tsx'
@@ -18,6 +18,15 @@ export default function ReaderPage() {
     queryFn: () => getMeasurements(range),
     placeholderData: keepPreviousData,
   })
+
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    const source = new EventSource('/api/measurements/stream')
+    const refresh = () => queryClient.invalidateQueries({ queryKey: ['measurements'] })
+    source.onopen = refresh
+    source.onmessage = refresh
+    return () => source.close()
+  }, [queryClient])
 
   const allSeries = useMemo(() => series.data ?? [], [series.data])
   const visible = useMemo(
@@ -68,7 +77,9 @@ export default function ReaderPage() {
         Print
       </button>
 
-      {(series.isFetching || measurements.isFetching) && <p role="status">Loading…</p>}
+      {(series.isPending || measurements.isPending || measurements.isPlaceholderData) && (
+        <p role="status">Loading…</p>
+      )}
       {series.isError && (
         <p role="alert" className="error">
           Could not load series: {series.error.message}

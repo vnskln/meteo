@@ -27,13 +27,15 @@ public class MeasurementService {
     private final SensorService sensorService;
     private final SeriesService seriesService;
     private final EntityManager entityManager;
+    private final MeasurementStream stream;
 
     public MeasurementService(MeasurementRepository repository, SensorService sensorService,
-            SeriesService seriesService, EntityManager entityManager) {
+            SeriesService seriesService, EntityManager entityManager, MeasurementStream stream) {
         this.repository = repository;
         this.sensorService = sensorService;
         this.seriesService = seriesService;
         this.entityManager = entityManager;
+        this.stream = stream;
     }
 
     public Measurement findById(Long id) {
@@ -73,7 +75,9 @@ public class MeasurementService {
         measurement.setSensorId(sensor.getId());
         measurement.setValue(input.value());
         measurement.setTimestamp(timestamp);
-        return repository.save(measurement);
+        Measurement saved = repository.save(measurement);
+        stream.publish(saved.getSeriesId());
+        return saved;
     }
 
     public List<Measurement> find(List<Long> series, Instant from, 
